@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - BYFORCE UK</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css"
+        rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body class="bg-gray-50 text-gray-900 font-sans antialiased">
+
+    <!-- Header injected by layout.js -->
+
+    <!-- Header Banner -->
+    <div class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-4xl font-bold mb-2">Shop Gear</h1>
+            <p class="text-gray-400">Upgrade your battle station with premium accessories.</p>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="w-full lg:w-64 flex-shrink-0 space-y-8">
+                <!-- Search -->
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-4">Search</h3>
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="Search products..."
+                            class="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                        <i class="bi bi-search absolute left-3 top-2.5 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-4">Categories</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-indigo-600 transition-colors">
+                            <input type="radio" name="category" value="all" checked
+                                class="text-indigo-600 focus:ring-indigo-500">
+                            <span>All Categories</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-indigo-600 transition-colors">
+                            <input type="radio" name="category" value="Accessories"
+                                class="text-indigo-600 focus:ring-indigo-500">
+                            <span>Accessories</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-indigo-600 transition-colors">
+                            <input type="radio" name="category" value="Consoles"
+                                class="text-indigo-600 focus:ring-indigo-500">
+                            <span>Consoles</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-indigo-600 transition-colors">
+                            <input type="radio" name="category" value="Electronics"
+                                class="text-indigo-600 focus:ring-indigo-500">
+                            <span>Electronics</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-indigo-600 transition-colors">
+                            <input type="radio" name="category" value="Furniture"
+                                class="text-indigo-600 focus:ring-indigo-500">
+                            <span>Furniture</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sort -->
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-4">Sort By</h3>
+                    <select id="sort-select"
+                        class="w-full bg-white border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="default">Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="rating">Top Rated</option>
+                    </select>
+                </div>
+            </aside>
+
+            <!-- Product Grid -->
+            <div class="flex-1">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="results-count" class="text-gray-500 text-sm">Showing all products</span>
+                </div>
+
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+                    <!-- Products injected here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="no-results" class="hidden text-center py-20">
+                    <div class="text-gray-300 text-6xl mb-4"><i class="bi bi-inbox"></i></div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">No products found</h3>
+                    <p class="text-gray-500">Try adjusting your filters or search terms.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer injected by layout.js -->
+
+    <script type="module" src="assets/js/layout.js"></script>
+    <script type="module" src="assets/js/cart.js"></script>
+
+    <script type="module">
+        import { products } from './data/products.js';
+        import { formatCurrency, generateStarRating } from './assets/js/utils.js';
+        import { addToCart } from './assets/js/cart.js';
+
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let sortBy = 'default';
+
+        const grid = document.getElementById('products-grid');
+        const countLabel = document.getElementById('results-count');
+        const noResults = document.getElementById('no-results');
+
+        const render = () => {
+            // Filter
+            let filtered = products.filter(p => {
+                const matchesCategory = currentCategory === 'all' || p.category === currentCategory;
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            // Sort
+            if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+            if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+            // Update UI
+            countLabel.innerText = `Showing ${filtered.length} product${filtered.length !== 1 ? 's' : ''}`;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+            } else {
+                grid.classList.remove('hidden');
+                noResults.classList.add('hidden');
+
+                grid.innerHTML = filtered.map(product => `
+                    <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 p-4 flex flex-col group h-full">
+                        <div class="relative h-48 mb-4 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center">
+                            <img src="${product.image}" alt="${product.name}" class="h-full object-contain p-4 transition-transform duration-300 group-hover:scale-105">
+                            <button onclick="window.addToCartWrapper('${product.id}')" class="absolute bottom-3 right-3 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-lg transform translate-y-10 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 hover:bg-indigo-700">
+                                <i class="bi bi-cart-plus text-lg"></i>
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-500 mb-1">${product.category}</div>
+                        <h3 class="font-bold text-gray-900 mb-1 truncate">${product.name}</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2">${product.description}</p>
+                        <div class="flex text-xs mb-3 space-x-1">
+                            ${generateStarRating(product.rating)}
+                        </div>
+                        <div class="mt-auto flex justify-between items-center pt-3 border-t border-gray-50">
+                            <span class="font-bold text-gray-900 text-lg">${formatCurrency(product.price)}</span>
+                             <button onclick="window.addToCartWrapper('${product.id}')" class="text-indigo-600 text-sm font-semibold hover:text-indigo-800">Add to Cart</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        // Event Listeners
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            render();
+        });
+
+        document.querySelectorAll('input[name="category"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                currentCategory = e.target.value;
+                render();
+            });
+        });
+
+        document.getElementById('sort-select').addEventListener('change', (e) => {
+            sortBy = e.target.value;
+            render();
+        });
+
+        // Global cart wrapper
+        window.addToCartWrapper = (id) => {
+            const product = products.find(p => p.id === id);
+            if (product) addToCart(product);
+        };
+
+        render();
+    </script>
+</body>
+
+</html>

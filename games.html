@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games - BYFORCE UK</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css"
+        rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body class="bg-gray-900 text-white font-sans antialiased">
+    <!-- Note: Dark theme for games page -->
+
+    <!-- Header injected by layout.js -->
+
+    <!-- Header Banner -->
+    <div class="relative py-20 overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=1920"
+                class="w-full h-full object-cover opacity-20 filter blur-sm">
+            <div class="absolute inset-0 bg-gradient-to-b from-gray-900 via-transparent to-gray-900"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-5xl font-extrabold mb-4 tracking-tight">Game Output</h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto">Browse our extensive collection of latest releases and
+                timeless classics.</p>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+
+        <!-- Filters Bar -->
+        <div
+            class="sticky top-20 z-40 bg-gray-900/95 backdrop-blur-md border border-gray-800 rounded-xl p-4 mb-8 flex flex-col md:flex-row gap-4 justify-between items-center shadow-2xl">
+            <!-- Platform Filter -->
+            <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-hide">
+                <button
+                    class="filter-btn active px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium whitespace-nowrap transition-colors"
+                    data-filter="all">All Platforms</button>
+                <button
+                    class="filter-btn px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300 font-medium whitespace-nowrap transition-colors"
+                    data-filter="PS5">PS5</button>
+                <button
+                    class="filter-btn px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300 font-medium whitespace-nowrap transition-colors"
+                    data-filter="Xbox Series X">Xbox</button>
+                <button
+                    class="filter-btn px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300 font-medium whitespace-nowrap transition-colors"
+                    data-filter="Switch">Switch</button>
+                <button
+                    class="filter-btn px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300 font-medium whitespace-nowrap transition-colors"
+                    data-filter="PC">PC</button>
+            </div>
+
+            <!-- Search -->
+            <div class="relative w-full md:w-64">
+                <input type="text" id="game-search" placeholder="Search games..."
+                    class="w-full pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                <i class="bi bi-search absolute left-3 top-2.5 text-gray-500"></i>
+            </div>
+        </div>
+
+        <!-- Games Grid -->
+        <div id="games-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-fade-in">
+            <!-- Injected via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="no-games" class="hidden text-center py-20">
+            <div class="text-gray-700 text-6xl mb-4"><i class="bi bi-controller"></i></div>
+            <h3 class="text-xl font-bold text-white mb-2">No games found</h3>
+            <p class="text-gray-500">Try adjusting your filters.</p>
+        </div>
+
+    </main>
+
+    <!-- Scripts -->
+    <script type="module" src="assets/js/layout.js"></script>
+    <script type="module" src="assets/js/cart.js"></script>
+
+    <script type="module">
+        import { games } from './data/games.js';
+        import { formatCurrency, generateStarRating } from './assets/js/utils.js';
+
+        let currentPlatform = 'all';
+        let searchQuery = '';
+
+        const grid = document.getElementById('games-grid');
+        const noGames = document.getElementById('no-games');
+        const btns = document.querySelectorAll('.filter-btn');
+
+        const render = () => {
+            let filtered = games.filter(g => {
+                const matchesPlatform = currentPlatform === 'all' || g.platform === currentPlatform;
+                const matchesSearch = g.title.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesPlatform && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                noGames.classList.remove('hidden');
+            } else {
+                grid.classList.remove('hidden');
+                noGames.classList.add('hidden');
+
+                grid.innerHTML = filtered.map(game => `
+                    <div class="bg-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-indigo-500/20 hover:-translate-y-2 transition-all duration-300 group h-full flex flex-col border border-gray-700">
+                        <div class="relative h-56 overflow-hidden">
+                            <img src="${game.image}" alt="${game.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                            <div class="absolute top-2 right-2 flex gap-1">
+                                <span class="bg-black/70 backdrop-blur-md text-white text-xs font-bold px-2 py-1 rounded border border-white/10">${game.platform}</span>
+                            </div>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <h3 class="font-bold text-white text-lg mb-2 truncate group-hover:text-indigo-400 transition-colors">${game.title}</h3>
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex space-x-1 text-xs">
+                                     ${generateStarRating(game.rating)}
+                                </div>
+                                <span class="text-xs text-gray-400">${game.genre}</span>
+                            </div>
+                            <div class="mt-auto flex justify-between items-center pt-4 border-t border-gray-700">
+                                <span class="font-bold text-white text-lg">${game.price === 0 ? 'Free' : formatCurrency(game.price)}</span>
+                                <a href="game-details.html?id=${game.id}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors shadow-lg shadow-indigo-500/30">
+                                    View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                 `).join('');
+            }
+        };
+
+        // Event Listeners
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active state
+                btns.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white');
+                    b.classList.add('hover:bg-gray-800', 'text-gray-300');
+                });
+                btn.classList.remove('hover:bg-gray-800', 'text-gray-300');
+                btn.classList.add('bg-indigo-600', 'text-white');
+
+                currentPlatform = btn.dataset.filter;
+                render();
+            });
+        });
+
+        document.getElementById('game-search').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            render();
+        });
+
+        render();
+    </script>
+</body>
+
+</html>
